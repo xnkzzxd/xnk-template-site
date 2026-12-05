@@ -76,7 +76,7 @@ jobs:
             const list = cfg.coaches || [];
             const hit = one ? list.find(c => c.slug === one || (c.aliases || []).includes(one)) : null;
             // T-2252: perbarui semua = tanpa coach yang tidak aktif (kenari = coach aktif pertama).
-            const slugs = one ? [hit ? hit.slug : one] : list.filter(c => !(aksi === "perbarui" && c.inactive === true)).map(c => c.slug);
+            const slugs = one ? [hit ? hit.slug : one] : list.filter(c => !(aksi === "perbarui" && (c.inactive === true || (c.url && !c.scriptId)))).map(c => c.slug);
             const sec = s => { const c = list.find(x => x.slug === s); return c && c.secret ? c.secret : "CLASP_" + s.toUpperCase().replace(/-/g, "_"); };
             const rows = slugs.map((s, i) => ({ slug: s, secret: sec(s), kenari: !one && i === 0 && slugs.length > 1 }));
             const badSecret = rows.find(r => !/^CLASP_[A-Z0-9_]{3,40}$/.test(r.secret));
