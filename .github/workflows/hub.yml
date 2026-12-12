@@ -9,6 +9,9 @@ name: Hub XNK
 #  - Run workflow → aksi "nonaktif" (coach keluar, T-2252): slug saja. xnk.web.id/<slug>/ (panel, portal, info) jadi halaman
 #    "Situs coach ini tidak aktif lagi"; data coach tidak disentuh. "aktifkan" = kembali seperti semula. Lebih mudah lewat
 #    xnk.web.id/adminxnk → Coach keluar… / Aktifkan lagi (sekalian XNK HQ: baca saja, backup akhir, pengingat hapus akun).
+#  - Run workflow → aksi "pindah" (Fase V, T-3140): slug + brand = alamat panel baru (kosong = app.xnkcoach.id/<slug>/) +
+#    exec = alamat mesin baru. xnk.web.id/<slug>/ jadi pengalih yang membawa login coach itu. "batal-pindah" = kembali.
+#    Biasanya dijalankan otomatis oleh skrip malam pindah (repository_dispatch "xnk-moved").
 #  - Run workflow → aksi "bangun": bangun ulang tanpa mengubah daftar.
 #  - Mengubah hub.json langsung di GitHub juga membangun ulang.
 #  - Setiap hari jam 03:17 WIB: dibangun ulang. Halaman tiap coach mengikuti versi Library di spreadsheet coach itu
@@ -20,7 +23,7 @@ on:
       aksi:
         description: 'simpan = tambah/ubah coach · hapus = hapus coach · ganti-slug = ganti nama di alamat · nonaktif / aktifkan = coach keluar / kembali · bangun = bangun ulang saja'
         type: choice
-        options: [bangun, simpan, hapus, ganti-slug, nonaktif, aktifkan]
+        options: [bangun, simpan, hapus, ganti-slug, nonaktif, aktifkan, pindah, batal-pindah]
         default: bangun
       slug:
         description: 'Nama di alamat (mis. claudia): huruf kecil, angka, tanda hubung, 3-30 karakter'
@@ -53,6 +56,8 @@ on:
         type: choice
         options: [tetap, ya, tidak]
         default: tetap
+  repository_dispatch:
+    types: [xnk-moved]
   push:
     branches: [main]
     paths: ['hub.json', 'logo/**', '.github/workflows/hub.yml']
@@ -120,6 +125,21 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add hub.json
           git commit -m "Hub: $IN_AKSI $IN_SLUG${IN_SLUG_BARU:+ → $IN_SLUG_BARU}"
+          git push
+
+      # Fase V (T-3140): malam pindah coach hub. Mesin baru mengirim {tenant, app, engine}; isinya diperiksa hub-edit.js.
+      - name: Coach pindah (otomatis)
+        if: ${{ github.event_name == 'repository_dispatch' }}
+        env:
+          IN_SLUG: ${{ github.event.client_payload.tenant }}
+          IN_APP: ${{ github.event.client_payload.app }}
+          IN_ENGINE: ${{ github.event.client_payload.engine }}
+        run: |
+          node _xnk/apps-script/xnk-library/tools/hub-edit.js hub.json pindah "$IN_SLUG" "$IN_APP" "$IN_ENGINE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add hub.json
+          git commit -m "Hub: pindah $IN_SLUG" || echo "hub.json tidak berubah"
           git push
 
       # Halaman tiap coach dibangun dari commit XNK yang sama dengan Library di spreadsheet coach itu, supaya halaman
