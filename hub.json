@@ -40,6 +40,10 @@
       "place": {
         "name": "Tanjung Pinang",
         "city": "Kepulauan Riau"
+      },
+      "moved": {
+        "app": "https://coachvin.my.id/",
+        "exec": "https://fzxwcdlhxylzffmgfesu.supabase.co/functions/v1/xnk-engine/vinna"
       }
     }
   ],
