@@ -1,4 +1,16 @@
-# XNK hub (xnk.web.id)
+# XNK hub
+
+Coach list and workflows for [XNK Coach](https://xnkcoach.id).
+
+- `hub.json`: every coach (slug, name, links, place). Public data only; client data never lives here.
+- Workflows: **Hub XNK** (add, edit, move coaches), **Coach XNK** (library updates), **Push XNK** (web push).
+- The old hub site **xnk.web.id** redirects moved coaches to https://app.xnkcoach.id/&lt;slug&gt;/.
+
+Pages are built from the code in [XNK](https://github.com/xnkzzxd/XNK).
+
+---
+
+## Panduan (Indonesia): XNK hub (xnk.web.id)
 
 Satu situs untuk semua coach:
 
